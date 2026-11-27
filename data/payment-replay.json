@@ -1,0 +1,20 @@
+{
+  "id": "payment-replay",
+  "title": "Can you make the ledger count a payment twice?",
+  "caption": "A fictional ledger you can run in your browser. The two payments have the same amount and different event IDs.",
+  "projectId": "vaultview",
+  "currency": "USD",
+  "fractionDigits": 2,
+  "openingBalanceMinor": 0,
+  "events": [
+    {"id": "sample-001", "amountMinor": 2500, "label": "Payment A"},
+    {"id": "sample-002", "amountMinor": 2500, "label": "Payment B"}
+  ],
+  "steps": [
+    {"button": "Deliver payment A", "eventId": "sample-001", "expectedOutcome": "recorded", "expectedBalanceMinor": 2500, "expectedEntryCount": 1, "feedback": "Payment A added $25.00 to the ledger."},
+    {"button": "Replay payment A", "eventId": "sample-001", "expectedOutcome": "already-recorded", "expectedBalanceMinor": 2500, "expectedEntryCount": 1, "feedback": "Same event ID. The balance stays at $25.00."},
+    {"button": "Deliver payment B", "eventId": "sample-002", "expectedOutcome": "recorded", "expectedBalanceMinor": 5000, "expectedEntryCount": 2, "feedback": "Same amount, new event ID. The balance is now $50.00."}
+  ],
+  "resetButton": "Start again",
+  "takeaway": "The ledger remembers which event IDs it has recorded. The amount can be identical on two genuine payments."
+}

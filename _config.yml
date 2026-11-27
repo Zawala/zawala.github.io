@@ -1,0 +1,6 @@
+# GitHub Pages runs Jekyll on this repository. The page itself is plain HTML
+# built by build.mjs; this only keeps the sources out of the published site.
+exclude:
+  - build.mjs
+  - data/
+  - src/

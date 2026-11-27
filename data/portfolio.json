@@ -1,0 +1,277 @@
+{
+  "schemaVersion": 1,
+  "person": {
+    "name": "Kelvin Zawala",
+    "fullName": "Kelvin Garikayi Zawala",
+    "title": "R&D and backend engineer",
+    "location": "Harare, Zimbabwe",
+    "links": [
+      {
+        "label": "Connect on LinkedIn",
+        "url": "https://www.linkedin.com/in/kelvin-zawala-7a64a7218/"
+      },
+      {
+        "label": "Browse my GitHub",
+        "url": "https://github.com/Zawala"
+      }
+    ]
+  },
+  "site": {
+    "title": "Kelvin Zawala | Engineering field notes",
+    "description": "Engineering field notes from Kelvin Zawala in Harare. Explore software for LTE networks, payment ledgers and the people who work with them.",
+    "hero": {
+      "heading": "I build software for the people who run networks and move money.",
+      "intro": "I’m Kelvin, an R&D and backend engineer in Harare. I’ve written a Python service that reads LTE base stations, helped maintain Go services that manage subscribers and recharges, and built payment APIs in Java. Here are a few of the decisions behind that work.",
+      "primaryAction": {
+        "label": "Explore the LTE project",
+        "href": "#lte-diagnostics"
+      },
+      "secondaryAction": {
+        "label": "Replay a payment event",
+        "href": "#payment-replay"
+      },
+      "image": {
+        "src": "images/hero-gate.webp",
+        "alt": "An original study of two cream, grain-textured gate panels with an opening between them.",
+        "caption": [
+          "The gate at Number 15",
+          "Material study"
+        ]
+      }
+    },
+    "navigation": [
+      {
+        "label": "Work",
+        "href": "#work"
+      },
+      {
+        "label": "Lab",
+        "href": "#payment-replay"
+      },
+      {
+        "label": "About",
+        "href": "#about"
+      },
+      {
+        "label": "Contact",
+        "href": "#contact"
+      }
+    ],
+    "about": {
+      "heading": "How I work",
+      "paragraphs": [
+        "At the start of a project, I look for someone who has solved a version of the problem before. I read their implementation notes to understand what the user needed and which decision actually helped. Then I sketch my own design and ask an AI agent for an independent approach. Where the two disagree is usually where I have a question worth investigating.",
+        "I like the part of engineering where you get to change your mind. Building fiscal reporting for a second country made me reconsider which rules belonged in the invoice code. Building an ERP analytics tool made me ask which questions a model should be allowed to answer differently tomorrow."
+      ]
+    },
+    "contact": {
+      "heading": "Get in touch",
+      "text": "I’m interested in R&D and backend roles where I can investigate a problem, build the service and work with the people who depend on it."
+    }
+  },
+  "featuredProjectIds": [
+    "lte-diagnostics",
+    "vaultview",
+    "logikbrain"
+  ],
+  "projects": [
+    {
+      "id": "lte-diagnostics",
+      "title": "What the base station knew about a support call",
+      "context": "某通信事業者 · Telecom operations",
+      "summary": "I brought radio readings into the ERPNext customer profile so a support agent could investigate a subscriber’s connection in the same place they looked up the account.",
+      "question": "How could support use radio measurements that the base station exposed through its web interface but left out of SNMP?",
+      "contribution": "I wrote a Python collector for the 某メーカー eNodeB, compiled it with Nuitka and ran the binary as a Linux service. It wrote logs to the LTE core for Loki to collect. I connected Grafana to ERPNext so the readings appeared under the relevant customer.",
+      "decision": "I kept the collection work on the network side. The support agent already had a customer record open, so that was where I put the result.",
+      "result": "An agent looking into a connectivity issue could open the customer profile and see the subscriber’s network readings there.",
+      "flow": [
+        "某メーカー base station",
+        "Python collector on Linux",
+        "Logs on the LTE core",
+        "Loki",
+        "Grafana panel in ERPNext"
+      ],
+      "tools": [
+        "Python",
+        "Linux",
+        "Nuitka",
+        "Loki",
+        "Grafana",
+        "ERPNext"
+      ],
+      "links": [
+        {
+          "label": "Read the collector code",
+          "url": "https://github.com/Zawala/baicell_enodeb_webscrape"
+        }
+      ],
+      "image": "images/lte-diagnostics.webp"
+    },
+    {
+      "id": "vaultview",
+      "title": "What happens when a payment event arrives twice?",
+      "context": "VaultView · Engineering project",
+      "summary": "I built a ledger service that consumes payment events from Kafka and uses the message ID to recognise repeat deliveries.",
+      "question": "A consumer sees two messages for the same amount. How does it know whether the customer made two payments?",
+      "contribution": "I built the event consumer and ledger with Spring WebFlux and PostgreSQL, and monitored the service with Prometheus and Grafana.",
+      "decision": "I used the message ID to decide whether to record an event. The amount alone can’t tell a repeat delivery from another payment of the same size.",
+      "result": "A redelivery of the same message leaves the ledger unchanged. A distinct event can still be recorded for the same amount. The lab below lets you try both cases.",
+      "tools": [
+        "Java",
+        "Spring WebFlux",
+        "Kafka",
+        "PostgreSQL",
+        "Prometheus",
+        "Grafana"
+      ],
+      "links": [
+        {
+          "label": "Explore VaultView",
+          "url": "https://github.com/Zawala/vaultview"
+        }
+      ],
+      "image": "images/vaultview.webp"
+    },
+    {
+      "id": "logikbrain",
+      "title": "Which finance questions should an AI answer twice the same way?",
+      "context": "Logikbrain · ERP analytics",
+      "summary": "I built a way to ask ERPNext questions in ordinary language. Familiar financial questions get explicit SQL, while unfamiliar questions go through a schema-aware query path.",
+      "question": "How much freedom should a model have when a finance user asks for cash position or month-over-month revenue?",
+      "contribution": "I made the tool read the live schema, check the generated query and retry when the model referred to a missing column. For recurring figures, I wrote predefined queries.",
+      "decision": "A new question can justify generating SQL. A recurring financial measure deserves a calculation a colleague can inspect and run again.",
+      "result": "The same recurring question uses the same calculation. When the underlying data changes, the answer can change without the definition drifting.",
+      "tools": [
+        "Python",
+        "SQL",
+        "ERPNext"
+      ],
+      "links": [],
+      "image": "images/logikbrain.webp"
+    },
+    {
+      "id": "subscriber-charging",
+      "title": "Two Go services behind an LTE recharge",
+      "context": "某通信事業者 · Team project",
+      "summary": "I helped write, maintain and extend the Go applications used for subscriber management and recharge processing.",
+      "question": "What software did we need between our subscriber systems, the individual LTE cores and the charging engine?",
+      "contribution": "One application managed subscriber records in the Open5GS database at each evolved packet core. The other provided middleware for the CGRateS recharge engine. I worked on both as part of the team.",
+      "decision": "We handled subscriber records and charging in separate services. That distinction mattered whenever we had to work out which system owned a change.",
+      "result": "Network operations used these applications to manage subscribers and process recharges.",
+      "tools": [
+        "Go",
+        "Linux",
+        "Open5GS",
+        "CGRateS"
+      ],
+      "links": []
+    },
+    {
+      "id": "fiscal-reporting",
+      "title": "What the second country changed about an invoice",
+      "context": "某ERPコンサル会社 · ERP fiscal reporting",
+      "summary": "I led an ERPNext fiscal reporting implementation for Zimbabwe and adapted it to Zambia’s data model and submission rules.",
+      "question": "Which parts of reporting belong to the invoice, and which belong to the authority receiving it?",
+      "contribution": "I worked through the Zambian requirements against the existing Zimbabwean implementation. Both started with an invoice. The shape of the data and the rules for submitting it differed.",
+      "decision": "I use a real second case to decide what deserves an abstraction. It’s easier to explain a setting when I can name the requirement that made it necessary.",
+      "result": "The second implementation supported Zambia’s reporting requirements and exposed assumptions in the first design.",
+      "tools": [
+        "Python",
+        "Frappe",
+        "ERPNext"
+      ],
+      "links": []
+    }
+  ],
+  "experience": [
+    {
+      "employer": "某送金会社",
+      "role": "Backend Engineer and Linux Systems Engineer",
+      "from": "2024-10",
+      "to": null,
+      "work": [
+        "Built Spring Boot transfer APIs with idempotency controls to prevent duplicate payouts.",
+        "Used transaction logs and partner specifications to investigate failed payment and account-verification messages.",
+        "Monitor production Linux virtual machines and applications with Zabbix."
+      ]
+    },
+    {
+      "employer": "某ERPコンサル会社",
+      "role": "Systems Engineer and Functional Consultant",
+      "from": "2024-10",
+      "to": null,
+      "work": [
+        "Led ERPNext fiscal reporting work for Zimbabwe and adapted the implementation for Zambia.",
+        "Tested an ERPNext upgrade in staging and fixed incompatible custom modules before rollout."
+      ]
+    },
+    {
+      "employer": "某通信事業者",
+      "role": "Software Developer",
+      "from": "2021-10",
+      "to": "2024-10",
+      "work": [
+        "Built LTE subscriber diagnostics and helped maintain Go services for subscriber management and charging.",
+        "Wrote Frappe portals that let VoIP retailers manage accounts and customers buy airtime and check balances."
+      ]
+    }
+  ],
+  "education": [
+    {
+      "award": "BTech (Honours) in Software Engineering",
+      "institution": "Harare Institute of Technology",
+      "year": 2023
+    }
+  ],
+  "signalDemo": {
+    "id": "signal-path",
+    "projectId": "lte-diagnostics",
+    "stamp": "LTE diagnostics",
+    "title": "Follow a reading from the radio to the support desk.",
+    "caption": "The customer unit and the eNodeB keep measuring the radio link between them, and the eNodeB talks to the EPC over the backhaul. A collector reads those measurements from the eNodeB and writes them as logs on the LTE core. Loki collects the logs, and Grafana shows them in the customer’s ERPNext profile.",
+    "note": "Sample values. The animation shows the path a reading takes, not live data.",
+    "subscriber": "Subscriber 0412",
+    "samples": [
+      {
+        "rsrp": -95,
+        "sinr": 12,
+        "cqi": 10
+      },
+      {
+        "rsrp": -97,
+        "sinr": 10,
+        "cqi": 9
+      },
+      {
+        "rsrp": -93,
+        "sinr": 14,
+        "cqi": 11
+      },
+      {
+        "rsrp": -101,
+        "sinr": 6,
+        "cqi": 7
+      },
+      {
+        "rsrp": -98,
+        "sinr": 9,
+        "cqi": 9
+      },
+      {
+        "rsrp": -94,
+        "sinr": 13,
+        "cqi": 11
+      },
+      {
+        "rsrp": -92,
+        "sinr": 15,
+        "cqi": 12
+      },
+      {
+        "rsrp": -96,
+        "sinr": 11,
+        "cqi": 10
+      }
+    ]
+  }
+}

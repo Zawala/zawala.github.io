@@ -2,6 +2,7 @@
 // Run: node build.mjs
 import { readFile, writeFile, mkdir, copyFile, readdir, rm } from 'node:fs/promises';
 import { createLedger, deliver, formatMoney, outcomeLabel } from './src/replay.js';
+import { scene } from './src/scenes.mjs';
 
 const root = new URL('./', import.meta.url);
 // Output goes to the repository root so GitHub Pages serves index.html at the site URL.
@@ -246,6 +247,44 @@ const signalSection = signal
     })()
   : '';
 
+// ---- Showcases: R&D and projects for fun, each project with its own animated scene ----
+const showcaseIds = new Set();
+const showcase = (sc) => `
+<section class="wrap section showcase" id="${esc(sc.id)}" aria-labelledby="${esc(sc.id)}-title">
+  <div class="showcase-head">
+    <div>
+      <p class="stamp">${esc(sc.stamp)}</p>
+      <h2 id="${esc(sc.id)}-title">${esc(sc.heading)}</h2>
+    </div>
+    <div class="showcase-intro">
+      <p>${esc(sc.intro)}</p>
+      <button type="button" class="under pause" data-pause="${esc(sc.id)}" hidden>Pause animations</button>
+    </div>
+  </div>${sc.projects
+    .map((p, i) => {
+      for (const id of [p.id]) {
+        if (showcaseIds.has(id) || projectsById.has(id)) throw new Error(`duplicate id "${id}" in showcases`);
+        showcaseIds.add(id);
+      }
+      return `
+  <article class="show${i % 2 ? ' show-flip' : ''}" id="${esc(p.id)}" aria-labelledby="${esc(p.id)}-title">
+    <div class="show-copy">
+      <p class="mono kind">${esc(p.context)}</p>
+      <h3 class="show-title" id="${esc(p.id)}-title">${esc(p.title)}</h3>
+      <p class="show-summary">${esc(p.summary)}</p>
+      <ul class="points">${p.points.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
+      <p class="tools-line">${p.tools.map(esc).join(' · ')}</p>
+      <a class="under" href="${esc(p.repo)}">View the code on GitHub</a>
+    </div>
+    <figure class="scene scene-${esc(p.scene)}">${scene(p)}
+      <figcaption>${esc(p.note)}</figcaption>
+    </figure>
+  </article>`;
+    })
+    .join('')}
+</section>`;
+const showcasesHtml = (portfolio.showcases ?? []).map(showcase).join('\n');
+
 const html = `<!doctype html>
 <html lang="en">
 <head>
@@ -265,6 +304,7 @@ const html = `<!doctype html>
 <script defer src="site.js"></script>
 <script defer src="replay.js"></script>
 <script defer src="signal.js"></script>
+<script defer src="scenes.js"></script>
 </head>
 <body data-owner="${esc(person.name)}">
 <a href="#content" class="skip">Skip to content</a>
@@ -321,6 +361,8 @@ ${signalSection}
   </div>
   <script type="application/json" id="replay-data">${JSON.stringify(replay).replace(/</g, '\\u003c')}</script>
 </section>
+
+${showcasesHtml}
 
 <section class="wrap origin about" id="about" aria-labelledby="about-title">
   <div><p class="stamp">About ${esc(person.name.split(' ')[0])}</p><h2 id="about-title">${esc(site.about.heading)}</h2></div>
@@ -390,7 +432,7 @@ await writeFile(new URL('index.html', out), markJapanese(html).replace('<head>',
 // opened straight from disk (browsers block module scripts on file:// pages).
 // src/replay.js stays a module because this build imports it.
 await writeFile(new URL('styles.css', out), banner('src/styles.css') + (await readFile(new URL('src/styles.css', root), 'utf8')));
-for (const f of ['replay.js', 'site.js', 'signal.js']) {
+for (const f of ['replay.js', 'site.js', 'signal.js', 'scenes.js']) {
   const code = (await readFile(new URL(`src/${f}`, root), 'utf8')).replace(/^export /gm, '');
   await writeFile(new URL(f, out), `${banner(`src/${f}`)}(() => {\n${code}\n})();\n`);
 }

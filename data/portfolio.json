@@ -49,6 +49,14 @@
         "href": "#payment-replay"
       },
       {
+        "label": "R&D",
+        "href": "#rnd"
+      },
+      {
+        "label": "For fun",
+        "href": "#fun"
+      },
+      {
         "label": "About",
         "href": "#about"
       },
@@ -273,5 +281,340 @@
         "cqi": 10
       }
     ]
-  }
+  },
+  "showcases": [
+    {
+      "id": "rnd",
+      "stamp": "R&D",
+      "heading": "Local models, held to account.",
+      "intro": "Two prototypes that run on my own machine. In both, the model does a narrow job and plain code checks its work.",
+      "projects": [
+        {
+          "id": "study-assist",
+          "scene": "study",
+          "context": "Python · Local RAG",
+          "title": "A study assistant that shows its sources",
+          "summary": "I built a local study assistant for TOGAF exam prep. It turns my own PDFs into Markdown, pulls out their diagrams, and answers questions using only the passages it finds, listing the sources it cites.",
+          "points": [
+            "Search combines pgvector embeddings from bge-m3 with BM25 keyword search. If the database is down, it falls back to BM25 alone.",
+            "Answers come from llama3:8b through Ollama by default, and any Ollama model can be swapped in.",
+            "Everything runs locally. The study PDFs stay on my machine and none are in the repository.",
+            "An Ansible playbook pulls the models, starts the database and loads a test batch of passages."
+          ],
+          "tools": [
+            "Python",
+            "pgvector",
+            "BM25",
+            "Ollama",
+            "Ansible",
+            "Docker Compose"
+          ],
+          "repo": "https://github.com/Zawala/study-assist",
+          "qa": [
+            {
+              "q": "What is Phase A for?",
+              "a": "It sets the architecture vision and the scope of the work.",
+              "cites": [
+                "notes.pdf · p. 14",
+                "notes.pdf · p. 31"
+              ]
+            },
+            {
+              "q": "What does a gap analysis compare?",
+              "a": "The baseline architecture with the target, to find what’s missing.",
+              "cites": [
+                "notes.pdf · p. 52"
+              ]
+            },
+            {
+              "q": "What is the ADM?",
+              "a": "The Architecture Development Method, TOGAF’s cycle for developing an architecture.",
+              "cites": [
+                "notes.pdf · p. 9",
+                "notes.pdf · p. 10"
+              ]
+            }
+          ],
+          "note": "Sample questions. Real answers cite passages from your own PDFs."
+        },
+        {
+          "id": "whatsapp-agent",
+          "scene": "conveyor",
+          "context": "Python · Guardrails",
+          "title": "A WhatsApp care bot where code makes the decisions",
+          "summary": "A prototype customer-care assistant for a mobile network, running locally on Mistral NeMo 12B. The model only classifies messages and phrases bundle answers. Plain code decides everything that matters.",
+          "points": [
+            "SIM swaps, PINs, reversals and refunds are caught by regex rules and handed to a person before the model sees them.",
+            "The classifier must return an intent, a language and a confidence. Below 0.6, or after a second bad answer, the message goes to a human.",
+            "Every price in a bundle answer has to appear in the retrieved documents, and replies that promise refunds are blocked.",
+            "Personal details are redacted on the way in and out, including Zimbabwean phone numbers and national IDs.",
+            "Evals on a golden set run in CI, and traces record decisions without storing what customers wrote."
+          ],
+          "tools": [
+            "Python",
+            "FastAPI",
+            "Ollama",
+            "Mistral NeMo",
+            "Postgres",
+            "Presidio",
+            "GitHub Actions"
+          ],
+          "repo": "https://github.com/Zawala/whatsapp-agent",
+          "funnels": [
+            {
+              "id": "balance",
+              "label": "Balance"
+            },
+            {
+              "id": "outage",
+              "label": "Outage"
+            },
+            {
+              "id": "fault_report",
+              "label": "Fault report"
+            },
+            {
+              "id": "bundle_info",
+              "label": "Bundle info"
+            },
+            {
+              "id": "human",
+              "label": "Human"
+            }
+          ],
+          "messages": [
+            {
+              "text": "What’s my data balance?",
+              "to": "balance",
+              "tag": "balance · 0.94"
+            },
+            {
+              "text": "No network in Mbare since morning",
+              "to": "outage",
+              "tag": "outage · 0.88"
+            },
+            {
+              "text": "Please swap my SIM to a new line",
+              "to": "human",
+              "tag": "SIM swap rule → human"
+            },
+            {
+              "text": "How much is the weekly 2GB bundle?",
+              "to": "bundle_info",
+              "tag": "bundle_info · 0.91"
+            },
+            {
+              "text": "My router keeps dropping the line",
+              "to": "fault_report",
+              "tag": "fault_report · 0.86"
+            },
+            {
+              "text": "hie can u help me with something",
+              "to": "human",
+              "tag": "0.41 < 0.6 → human"
+            }
+          ],
+          "note": "Sample messages and scores."
+        }
+      ]
+    },
+    {
+      "id": "fun",
+      "stamp": "Projects for fun",
+      "heading": "Side projects on Frappe.",
+      "intro": "Apps I built to see how far Frappe and ERPNext stretch outside an office: a dairy farm and a cookery school.",
+      "projects": [
+        {
+          "id": "frappe-rancher",
+          "scene": "herd",
+          "context": "Frappe · ERPNext v16 · Vue",
+          "title": "Farm HQ: a dairy farm on ERPNext",
+          "summary": "A mobile-first app for farm staff. Every animal, litre of milk and sale lands correctly in ERPNext’s stock ledger and general ledger.",
+          "points": [
+            "Each animal is a Cattle record and a serial number, so the herd’s value sits on the balance sheet.",
+            "Animals move through a lifecycle from calf to heifer to milking, with stock entries at book value when they change category.",
+            "Medicine withdrawal periods block milk logging and slaughter until they end.",
+            "Insemination, pregnancy diagnosis and calving are recorded, and calves are registered and stocked automatically.",
+            "Farm workers use a Vue and Ionic PWA that never shows them prices. The accountant works in Desk."
+          ],
+          "tools": [
+            "Python",
+            "Frappe",
+            "ERPNext v16",
+            "Vue 3",
+            "Ionic"
+          ],
+          "repo": "https://github.com/Zawala/frappe-rancher",
+          "cattle": [
+            {
+              "tag": "ZW-0142",
+              "name": "Tendai",
+              "breed": "Holstein",
+              "status": "Milking",
+              "kind": "holstein",
+              "x": 96,
+              "y": 278,
+              "s": 1,
+              "flip": false,
+              "facts": [
+                [
+                  "Paddock",
+                  "B"
+                ],
+                [
+                  "Lactation",
+                  "3"
+                ],
+                [
+                  "Weight",
+                  "512 kg"
+                ]
+              ]
+            },
+            {
+              "tag": "ZW-0217",
+              "name": "Rudo",
+              "breed": "Jersey",
+              "status": "Pregnant",
+              "kind": "jersey",
+              "x": 238,
+              "y": 252,
+              "s": 0.82,
+              "flip": true,
+              "facts": [
+                [
+                  "Paddock",
+                  "A"
+                ],
+                [
+                  "Expected calving",
+                  "18 Jan 2027"
+                ],
+                [
+                  "Weight",
+                  "430 kg"
+                ]
+              ]
+            },
+            {
+              "tag": "ZW-0051",
+              "name": "Shumba",
+              "breed": "Brahman",
+              "status": "Bull",
+              "kind": "bull",
+              "x": 382,
+              "y": 284,
+              "s": 1.1,
+              "flip": false,
+              "facts": [
+                [
+                  "Paddock",
+                  "C"
+                ],
+                [
+                  "Weight",
+                  "840 kg"
+                ],
+                [
+                  "Acquisition",
+                  "Purchased"
+                ]
+              ]
+            },
+            {
+              "tag": "ZW-0309",
+              "name": "Chipo",
+              "breed": "Holstein",
+              "status": "Milking",
+              "kind": "holstein",
+              "x": 532,
+              "y": 254,
+              "s": 0.84,
+              "flip": true,
+              "facts": [
+                [
+                  "Paddock",
+                  "B"
+                ],
+                [
+                  "Milk withdrawal until",
+                  "2 Dec 2026"
+                ]
+              ],
+              "alert": "Milk logging blocked"
+            },
+            {
+              "tag": "ZW-0388",
+              "name": "Mufaro",
+              "breed": "Holstein",
+              "status": "Calf",
+              "kind": "calf",
+              "x": 650,
+              "y": 282,
+              "s": 0.62,
+              "flip": false,
+              "facts": [
+                [
+                  "Dam",
+                  "ZW-0142"
+                ],
+                [
+                  "Born",
+                  "Born on farm"
+                ],
+                [
+                  "Weight",
+                  "64 kg"
+                ]
+              ]
+            }
+          ],
+          "note": "Sample herd. Fields from the app’s Cattle record."
+        },
+        {
+          "id": "culinary-school",
+          "scene": "kitchen",
+          "context": "Frappe v16 · Jinja · SCSS",
+          "title": "A cookery school on Frappe",
+          "summary": "The public site, the application form, each student’s weekly timetable and the admin workspace for a culinary academy. Eight doctypes, ten public routes and one portal page, with no ERPNext.",
+          "points": [
+            "The three programmes are the spine of the site, with every module listed by semester and credits totalled.",
+            "The application endpoint strips markup, checks the programme and email, and accepts five submissions an hour per visitor.",
+            "The student portal shows each student’s week and explains what’s missing instead of showing an error.",
+            "The school’s Facebook posts are mirrored locally with their images, so the site has no iframes or third-party cookies."
+          ],
+          "tools": [
+            "Python",
+            "Frappe v16",
+            "Jinja",
+            "SCSS"
+          ],
+          "repo": "https://github.com/Zawala/culinary_school",
+          "stations": [
+            {
+              "task": "stir",
+              "title": "Station 1 · Programmes",
+              "text": "Three programmes, each with its modules by semester and credits totalled. Add a module and it appears."
+            },
+            {
+              "task": "chop",
+              "title": "Station 2 · Applications",
+              "text": "Markup stripped, programme and email checked, five an hour per visitor. A failed email never loses an application."
+            },
+            {
+              "task": "flip",
+              "title": "Station 3 · Student portal",
+              "text": "Each student’s week by day, time, instructor and room. Missing pieces get a plain message, not an error."
+            },
+            {
+              "task": "pipe",
+              "title": "Station 4 · News",
+              "text": "Facebook posts mirrored hourly with their images, so there are no iframes or third-party cookies."
+            }
+          ],
+          "note": "Four stations, four features of the app."
+        }
+      ]
+    }
+  ]
 }

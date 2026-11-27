@@ -60,6 +60,16 @@ const shortName = (url) => (/linkedin/.test(url) ? 'LinkedIn' : /github/.test(ur
 // "某通信事業者 · Telecom operations" -> ["某通信事業者", "Telecom operations"]
 const contextParts = (p) => p.context.split(' · ');
 const kind = (p) => contextParts(p).at(-1);
+const glyphs = {
+  location: '<circle cx="12" cy="12" r="6.8"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/>',
+  notes: '<path d="M3 5.5c3.2-.9 6.1-.5 9 1.2 2.9-1.7 5.8-2.1 9-1.2v13c-3.2-.9-6.1-.5-9 1.2-2.9-1.7-5.8-2.1-9-1.2zM12 6.7v13"/>',
+  play: '<circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4z" fill="currentColor" stroke="none"/>',
+  wave: '<path d="M1 12h4l2-6 3 13 4-16 3 14 2-5h4"/>',
+  mail: '<rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="m3 6 9 7 9-7"/>',
+  menu: '<path d="M3 7h18M3 12h18M3 17h18"/>',
+};
+const icon = (name) => `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${glyphs[name]}</svg>`;
+const monogram = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="6" fill="#f0632d"/><path d="M7 11h4v18H7zm5 9 7-9h5l-7 9 6 9h-5zm13-9h10v3l-8 11h8v4H22v-3l8-11h-8z" fill="#1b2420"/></svg>';
 
 // ---- Case study pages (shown with :target) ----
 const casePage = (p, i) => {
@@ -109,7 +119,7 @@ const casePage = (p, i) => {
 const card = (p) => `
       <a class="card" href="#${esc(p.id)}">${
         p.image ? `<img src="${esc(p.image)}" alt="" width="840" height="365" loading="lazy">` : ''
-      }<span class="mono">${esc(kind(p))}</span><h3 class="card-title">${esc(p.title)}</h3><p>${esc(p.summary)}</p><span class="card-more">Read the case study</span></a>`;
+      }<div class="card-copy"><span class="mono">${esc(kind(p))}</span><h3 class="card-title">${esc(p.shortTitle ?? p.title)}</h3><p>${esc(p.preview ?? p.summary)}</p><span class="card-more">Read case study</span></div></a>`;
 
 const mini = (p) => `
         <a class="mini" href="#${esc(p.id)}"><span class="mono">${esc(kind(p))}</span><strong>${esc(p.title)}</strong></a>`;
@@ -117,8 +127,8 @@ const mini = (p) => `
 const hero = site.hero;
 const heroImage = hero.image
   ? `
-  <figure class="hero-art"><img src="${esc(hero.image.src)}" alt="${esc(hero.image.alt)}" width="1100" height="840" fetchpriority="high">${
-    hero.image.caption ? `<figcaption>${hero.image.caption.map((c) => `<span>${esc(c)}</span>`).join('')}</figcaption>` : ''
+  <figure class="hero-art"><div class="print"><img src="${esc(hero.image.src)}" alt="${esc(hero.image.alt)}" width="1440" height="1080" fetchpriority="high"></div>${
+    hero.image.caption ? `<figcaption><span>${icon('wave')}${esc(hero.image.caption)}</span><span>${esc(hero.image.subject)}</span></figcaption>` : ''
   }</figure>`
   : '';
 
@@ -272,7 +282,9 @@ const showcase = (sc) => `
       <p class="mono kind">${esc(p.context)}</p>
       <h3 class="show-title" id="${esc(p.id)}-title">${esc(p.title)}</h3>
       <p class="show-summary">${esc(p.summary)}</p>
-      <ul class="points">${p.points.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
+      <details class="implementation"><summary>Implementation notes</summary>
+        <ul class="points">${p.points.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
+      </details>
       <p class="tools-line">${p.tools.map(esc).join(' · ')}</p>
       <a class="under" href="${esc(p.repo)}">View the code on GitHub</a>
     </div>
@@ -290,13 +302,13 @@ const html = `<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#f6f3e9">
+<meta name="theme-color" content="#faf9f5">
 <title>${esc(site.title)}</title>
 <meta name="description" content="${esc(site.description)}">
 <meta property="og:title" content="${esc(site.title)}">
 <meta property="og:description" content="${esc(site.description)}">
 <meta property="og:type" content="website">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 31'%3E%3Cpath fill='%23923f26' d='M0 1l15 2v25L0 31zM17 3l15-2v30l-15-3z'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,${encodeURIComponent(monogram)}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..700&family=IBM+Plex+Mono:wght@400;600&family=Instrument+Serif:ital@0;1&display=swap">
@@ -310,8 +322,11 @@ const html = `<!doctype html>
 <a href="#content" class="skip">Skip to content</a>
 <header class="top" id="home">
   <div class="wrap bar">
-    <a class="brand" href="#home"><span class="mark" aria-hidden="true"></span>${esc(person.name)}</a>
-    <nav class="nav" aria-label="Main">${site.navigation.map((n) => `<a href="${esc(n.href)}">${esc(n.label)}</a>`).join('')}</nav>
+    <a class="brand" href="#home">${monogram}<span>${esc(person.name)}</span></a>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="main-nav" hidden>${icon('menu')} Menu</button>
+    <nav class="nav" id="main-nav" aria-label="Main">${site.navigation.map((n) => n.href === '#contact'
+      ? `<a class="contact-link" href="${esc(n.href)}">${icon('mail')}${esc(n.label)}</a>`
+      : `<a href="${esc(n.href)}">${esc(n.label)}</a>`).join('')}</nav>
   </div>
 </header>
 <main id="content">
@@ -320,18 +335,19 @@ ${ordered.map(casePage).join('\n')}
 
 <section class="wrap hero" aria-labelledby="home-title">
   <div>
-    <p class="stamp">${esc(person.location)}</p>
-    <h1 id="home-title">${esc(hero.heading)}</h1>
+    <p class="location">${icon('location')}${esc(person.location)}</p>
+    <h1 id="home-title">${esc(hero.heading)} <em>${esc(hero.headingAccent)}</em></h1>
     <p class="intro">${esc(hero.intro)}</p>
     <div class="action-group">
-      <a class="btn" href="${esc(hero.primaryAction.href)}">${esc(hero.primaryAction.label)}</a>
-      <a class="under" href="${esc(hero.secondaryAction.href)}">${esc(hero.secondaryAction.label)}</a>
+      <a class="btn" href="${esc(hero.primaryAction.href)}">${icon('notes')}${esc(hero.primaryAction.label)}</a>
+      <a class="secondary-action" href="${esc(hero.secondaryAction.href)}">${icon('play')}${esc(hero.secondaryAction.label)}</a>
     </div>
   </div>${heroImage}
 </section>
 
-<section class="wrap section" id="work" aria-labelledby="work-title">
-  <div class="section-head"><h2 id="work-title">Selected work</h2><span class="mono">${portfolio.projects.length} projects</span></div>
+<section class="work-section section" id="work" aria-labelledby="work-title">
+  <div class="wrap">
+  <div class="section-head"><h2 id="work-title">Selected work</h2><span class="project-count mono">${portfolio.projects.length} case studies</span></div>
   <div class="featured">${featured.map(card).join('')}
   </div>${
     more.length
@@ -343,6 +359,7 @@ ${ordered.map(casePage).join('\n')}
   </div>`
       : ''
   }
+  </div>
 </section>
 
 ${signalSection}

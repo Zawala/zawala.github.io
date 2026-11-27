@@ -20,23 +20,22 @@
     "title": "Kelvin Zawala | Engineering field notes",
     "description": "Engineering field notes from Kelvin Zawala in Harare. Explore software for LTE networks, payment ledgers and the people who work with them.",
     "hero": {
-      "heading": "I build software for the people who run networks and move money.",
-      "intro": "I’m Kelvin, an R&D and backend engineer in Harare. I’ve written a Python service that reads LTE base stations, helped maintain Go services that manage subscribers and recharges, and built payment APIs in Java. Here are a few of the decisions behind that work.",
+      "heading": "Engineering",
+      "headingAccent": "field notes.",
+      "intro": "I’m Kelvin, an R&D and backend engineer. I build software for the people who run networks and move money.",
       "primaryAction": {
-        "label": "Explore the LTE project",
+        "label": "LTE case study",
         "href": "#lte-diagnostics"
       },
       "secondaryAction": {
-        "label": "Replay a payment event",
+        "label": "Replay a payment",
         "href": "#payment-replay"
       },
       "image": {
-        "src": "images/hero-gate.webp",
-        "alt": "An original study of two cream, grain-textured gate panels with an opening between them.",
-        "caption": [
-          "The gate at Number 15",
-          "Material study"
-        ]
+        "src": "images/radio-mast.webp",
+        "alt": "A halftone print of an LTE tower rising through an orange disc and concentric radio waves.",
+        "caption": "Radio access network",
+        "subject": "eNodeB"
       }
     },
     "navigation": [
@@ -85,6 +84,8 @@
   "projects": [
     {
       "id": "lte-diagnostics",
+      "shortTitle": "LTE diagnostics",
+      "preview": "Radio readings at the support desk, inside the subscriber’s ERPNext profile.",
       "title": "What the base station knew about a support call",
       "context": "某通信事業者 · Telecom operations",
       "summary": "I brought radio readings into the ERPNext customer profile so a support agent could investigate a subscriber’s connection in the same place they looked up the account.",
@@ -117,6 +118,8 @@
     },
     {
       "id": "vaultview",
+      "shortTitle": "VaultView",
+      "preview": "A payment ledger that recognises a repeat delivery by its message ID.",
       "title": "What happens when a payment event arrives twice?",
       "context": "VaultView · Engineering project",
       "summary": "I built a ledger service that consumes payment events from Kafka and uses the message ID to recognise repeat deliveries.",
@@ -142,6 +145,8 @@
     },
     {
       "id": "logikbrain",
+      "shortTitle": "Logikbrain",
+      "preview": "An ERP analytics tool for asking financial questions in ordinary language.",
       "title": "Which finance questions should an AI answer twice the same way?",
       "context": "Logikbrain · ERP analytics",
       "summary": "I built a way to ask ERPNext questions in ordinary language. Familiar financial questions get explicit SQL, while unfamiliar questions go through a schema-aware query path.",

@@ -1,8 +1,35 @@
 // Case studies open with CSS :target, so they work without JavaScript.
-// This only moves focus and updates the tab title when a fragment changes.
 const homeTitle = document.title;
+const menu = document.querySelector('.menu-toggle');
+const nav = document.getElementById('main-nav');
+const compact = matchMedia('(max-width: 780px)');
+
+function closeMenu() {
+  menu.setAttribute('aria-expanded', 'false');
+}
+
+function syncMenu() {
+  menu.hidden = !compact.matches;
+  closeMenu();
+}
+
+syncMenu();
+compact.addEventListener('change', syncMenu);
+menu.addEventListener('click', () => {
+  menu.setAttribute('aria-expanded', String(menu.getAttribute('aria-expanded') !== 'true'));
+});
+nav.addEventListener('click', (event) => {
+  if (event.target.closest('a')) closeMenu();
+});
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && menu.getAttribute('aria-expanded') === 'true') {
+    closeMenu();
+    menu.focus();
+  }
+});
 
 function visit() {
+  closeMenu();
   const id = decodeURIComponent(location.hash.slice(1));
   const dest = id && document.getElementById(id);
   if (!dest) {
